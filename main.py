@@ -1,45 +1,39 @@
-"""Funniest Excuse for Sleeping Through Your Alarm.
+"""The morning-after defence, for someone who slept straight through.
 
-Denial is funnier when it is over-specific. This version insists the
-alarm was heard perfectly well, then reclassifies it as entertainment
-and applauds it without ever leaving the warmth of the blanket.
+One sentence, muttered rather than argued: the alarm was heard, in a
+sense, and promptly misread as a colleague who had everything in hand.
 """
 
 import os
+import pathlib
 
-BLANKET_VERDICT = (
-    "I didn't sleep through my alarm; I heard it, promoted it to background "
-    "music, and gave a standing ovation from under the blanket."
+HALF_ASLEEP_DEFENCE = (
+    "I heard the alarm through the wall of pillows, but it sounded so "
+    "confident without me that I assumed it had the morning handled."
 )
 
 
-def confirm_the_ovation_happened(sentence):
-    """Guard the three beats: denial, reclassification, applause."""
-    if sentence != sentence.strip() or "\n" in sentence:
-        raise SystemExit("alarm excuse must be one tidy line")
-    if not (110 <= len(sentence) <= 150):
-        raise SystemExit(f"alarm excuse length {len(sentence)} is off-key")
-    beats = ("background music", "standing ovation", "blanket")
-    missing = [beat for beat in beats if beat not in sentence]
-    if missing:
-        raise SystemExit(f"alarm excuse lost its beats: {missing}")
-    # Distinctive guard: the semicolon pivot separates denial from
-    # applause, so it has to survive any future edit intact.
-    if sentence.count(";") != 1 or "I heard it" not in sentence:
-        raise SystemExit("alarm excuse lost its denial-to-applause pivot")
+def sanity_check(sentence):
+    problems = []
+    if sentence.count("\n"):
+        problems.append("a muttered excuse cannot span lines")
+    if len(sentence) < 90:
+        problems.append("too thin to explain a missed morning")
+    if len(sentence) > 150:
+        problems.append("too long to mumble before coffee")
+    if "alarm" not in sentence:
+        problems.append("the alarm itself must appear in its own excuse")
+    if "pillows" not in sentence:
+        problems.append("keep the believable detail that sells the lie")
+    if sentence.startswith(("\"", "'")):
+        problems.append("no quotation marks around a muttered excuse")
+    if problems:
+        raise ValueError("; ".join(problems))
     return sentence
 
 
-def encore_to_disk(sentence):
-    """Send the verdict to /output, or keep a copy beside the script."""
-    try:
-        os.makedirs("/output", exist_ok=True)
-        destination = "/output/entry.txt"
-        with open(destination, "w", encoding="utf-8") as sink:
-            sink.write(sentence + "\n")
-    except OSError:
-        with open("entry.txt", "w", encoding="utf-8") as sink:
-            sink.write(sentence + "\n")
-
-
-encore_to_disk(confirm_the_ovation_happened(BLANKET_VERDICT))
+if __name__ == "__main__":
+    checked = sanity_check(HALF_ASLEEP_DEFENCE)
+    out = pathlib.Path(os.getenv("ENTRY_OUTPUT", "/output/entry.txt"))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(checked.encode("utf-8"))
